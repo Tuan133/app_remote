@@ -21,6 +21,16 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Lấy thiết bị đã kết nối từ ConnectTVActivity
+        device = ConnectTVActivity.connectedDevice;
+
+        // FIX LỖI: Kiểm tra ngay từ đầu, nếu chưa có kết nối thì đá về màn hình quét
+        if (device == null) {
+            Toast.makeText(this, "Chưa có kết nối TV. Vui lòng quét lại!", Toast.LENGTH_SHORT).show();
+            finish(); // Đóng màn hình Remote, tự động quay lại màn hình quét
+            return; // Dừng thực thi các dòng code bên dưới để tránh crash
+        }
+
         TextView txtChooseTv = findViewById(R.id.txtChooseTv);
 
         String receivedTvName = getIntent().getStringExtra("tv_name");
@@ -28,8 +38,6 @@ public class MainActivity extends AppCompatActivity {
             tvName = receivedTvName;
             txtChooseTv.setText(tvName);
         }
-
-        device = ConnectTVActivity.connectedDevice;
 
         findViewById(R.id.btnVolUp).setOnClickListener(v -> volumeUp());
         findViewById(R.id.btnVolDown).setOnClickListener(v -> volumeDown());
