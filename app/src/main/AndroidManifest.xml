@@ -11,6 +11,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Remote_tv">
         <activity
+            android:name=".RemoteHub.ConnectTVActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Remote_tv" />
+        <activity
             android:name=".RemoteHub.MainActivity"
             android:exported="true">
             <intent-filter>
@@ -20,4 +24,5 @@
             </intent-filter>
         </activity>
     </application>
+
 </manifest>
