@@ -3,5 +3,5 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="primary_teal">#26A69A</color>
-    <color name="primary_red">#D32F2F</color> <color name="primary_grey">#BDBDBD</color> <color name="bg_dark">#1A1D24</color> <color name="button_bg_dark">#1A1D24</color> <color name="shadow_dark">#0F1116</color> <color name="shadow_light">#2A2E38</color> </resources>
+    <color name="primary_red">#D32F2F</color> <color name="primary_grey">#BDBDBD</color> <color name="bg_dark">#1A1D24</color> <color name="button_bg_dark">#1A1D24</color> <color name="shadow_dark">#0F1116</color> <color name="shadow_light">#2A2E38</color>
 </resources>

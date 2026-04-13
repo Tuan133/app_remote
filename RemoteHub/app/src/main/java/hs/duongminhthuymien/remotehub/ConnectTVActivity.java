@@ -1,6 +1,8 @@
 package hs.duongminhthuymien.remotehub;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -80,6 +82,10 @@ public class ConnectTVActivity extends AppCompatActivity implements DiscoveryMan
                 runOnUiThread(() -> {
                     connectedDevice = readyDevice;
 
+                    // LƯU TRỮ IP CỦA TV LẠI VÀO BỘ NHỚ LẦN ĐẦU KẾT NỐI THÀNH CÔNG
+                    SharedPreferences prefs = getSharedPreferences("RemoteHubPrefs", Context.MODE_PRIVATE);
+                    prefs.edit().putString("last_tv_ip", readyDevice.getIpAddress()).apply();
+
                     Intent intent = new Intent(ConnectTVActivity.this, MainActivity.class);
                     intent.putExtra("tv_name", readyDevice.getFriendlyName());
                     startActivity(intent);
@@ -143,6 +149,15 @@ public class ConnectTVActivity extends AppCompatActivity implements DiscoveryMan
 
     @Override
     public void onDeviceAdded(DiscoveryManager manager, ConnectableDevice device) {
+        // KIỂM TRA BỘ NHỚ XEM CÓ IP NÀY KHÔNG, CÓ THÌ TỰ CONNECT
+        SharedPreferences prefs = getSharedPreferences("RemoteHubPrefs", Context.MODE_PRIVATE);
+        String lastIp = prefs.getString("last_tv_ip", null);
+
+        if (lastIp != null && lastIp.equals(device.getIpAddress())) {
+            runOnUiThread(() -> connectToDevice(device));
+            return;
+        }
+
         runOnUiThread(() -> {
             if (!deviceList.contains(device)) {
                 deviceList.add(device);

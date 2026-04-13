@@ -7,9 +7,14 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.connectsdk.device.ConnectableDevice;
+import com.connectsdk.service.capability.KeyControl;
+import com.connectsdk.service.capability.Launcher;
+import com.connectsdk.service.capability.PowerControl;
+import com.connectsdk.service.capability.TVControl;
 import com.connectsdk.service.capability.VolumeControl;
 import com.connectsdk.service.capability.listeners.ResponseListener;
 import com.connectsdk.service.command.ServiceCommandError;
+import com.connectsdk.service.sessions.LaunchSession;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -43,19 +48,19 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnVolDown).setOnClickListener(v -> volumeDown());
         findViewById(R.id.btnMute).setOnClickListener(v -> toggleMute());
 
-        findViewById(R.id.btnPower).setOnClickListener(v -> showNotReady("POWER"));
+        findViewById(R.id.btnPower).setOnClickListener(v -> powerOff());
         findViewById(R.id.btnSettings).setOnClickListener(v -> showNotReady("SETTINGS"));
-        findViewById(R.id.btnYoutube).setOnClickListener(v -> showNotReady("OPEN YOUTUBE"));
-        findViewById(R.id.btnNetflix).setOnClickListener(v -> showNotReady("OPEN NETFLIX"));
-        findViewById(R.id.btnBrowser).setOnClickListener(v -> showNotReady("OPEN BROWSER"));
+        findViewById(R.id.btnYoutube).setOnClickListener(v -> launchYouTube());
+        findViewById(R.id.btnNetflix).setOnClickListener(v -> launchNetflix());
+        findViewById(R.id.btnBrowser).setOnClickListener(v -> launchBrowser());
         findViewById(R.id.btnFptPlay).setOnClickListener(v -> showNotReady("OPEN FPT PLAY"));
         findViewById(R.id.btnKeyboard).setOnClickListener(v -> showNotReady("KEYBOARD"));
-        findViewById(R.id.btnHome).setOnClickListener(v -> showNotReady("HOME"));
+        findViewById(R.id.btnHome).setOnClickListener(v -> sendKeyHome());
         findViewById(R.id.btnNumber).setOnClickListener(v -> showNotReady("NUMBER PAD"));
         findViewById(R.id.btnVoice).setOnClickListener(v -> showNotReady("VOICE"));
-        findViewById(R.id.btnBack).setOnClickListener(v -> showNotReady("BACK"));
-        findViewById(R.id.btnChUp).setOnClickListener(v -> showNotReady("CHANNEL UP"));
-        findViewById(R.id.btnChDown).setOnClickListener(v -> showNotReady("CHANNEL DOWN"));
+        findViewById(R.id.btnBack).setOnClickListener(v -> sendKeyBack());
+        findViewById(R.id.btnChUp).setOnClickListener(v -> channelUp());
+        findViewById(R.id.btnChDown).setOnClickListener(v -> channelDown());
     }
 
     private boolean checkDevice() {
@@ -78,16 +83,11 @@ public class MainActivity extends AppCompatActivity {
         volumeControl.volumeUp(new ResponseListener<Object>() {
             @Override
             public void onSuccess(Object response) {
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Volume Up", Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Volume Up", Toast.LENGTH_SHORT).show());
             }
-
             @Override
             public void onError(ServiceCommandError error) {
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
             }
         });
     }
@@ -104,16 +104,11 @@ public class MainActivity extends AppCompatActivity {
         volumeControl.volumeDown(new ResponseListener<Object>() {
             @Override
             public void onSuccess(Object response) {
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Volume Down", Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Volume Down", Toast.LENGTH_SHORT).show());
             }
-
             @Override
             public void onError(ServiceCommandError error) {
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
             }
         });
     }
@@ -130,18 +125,117 @@ public class MainActivity extends AppCompatActivity {
         volumeControl.setMute(true, new ResponseListener<Object>() {
             @Override
             public void onSuccess(Object response) {
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Muted", Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Muted", Toast.LENGTH_SHORT).show());
             }
-
             @Override
             public void onError(ServiceCommandError error) {
-                runOnUiThread(() ->
-                        Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()
-                );
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show());
             }
         });
+    }
+
+    private void powerOff() {
+        if (!checkDevice()) return;
+        PowerControl powerControl = device.getCapability(PowerControl.class);
+        if (powerControl != null) {
+            powerControl.powerOff(new ResponseListener<Object>() {
+                @Override public void onSuccess(Object response) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Power Off", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "Power control not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void launchYouTube() {
+        if (!checkDevice()) return;
+        Launcher launcher = device.getCapability(Launcher.class);
+        if (launcher != null) {
+            launcher.launchYouTube("", new Launcher.AppLaunchListener() {
+                @Override public void onSuccess(LaunchSession object) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Opened YouTube", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "Launcher not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void launchNetflix() {
+        if (!checkDevice()) return;
+        Launcher launcher = device.getCapability(Launcher.class);
+        if (launcher != null) {
+            launcher.launchNetflix("", new Launcher.AppLaunchListener() {
+                @Override public void onSuccess(LaunchSession object) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Opened Netflix", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "Launcher not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void launchBrowser() {
+        if (!checkDevice()) return;
+        Launcher launcher = device.getCapability(Launcher.class);
+        if (launcher != null) {
+            launcher.launchBrowser("https://google.com/", new Launcher.AppLaunchListener() {
+                @Override public void onSuccess(LaunchSession object) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Opened Browser", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "Launcher not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void sendKeyHome() {
+        if (!checkDevice()) return;
+        KeyControl keyControl = device.getCapability(KeyControl.class);
+        if (keyControl != null) {
+            keyControl.home(new ResponseListener<Object>() {
+                @Override public void onSuccess(Object response) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Home", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "Key control not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void sendKeyBack() {
+        if (!checkDevice()) return;
+        KeyControl keyControl = device.getCapability(KeyControl.class);
+        if (keyControl != null) {
+            keyControl.back(new ResponseListener<Object>() {
+                @Override public void onSuccess(Object response) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Back", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "Key control not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void channelUp() {
+        if (!checkDevice()) return;
+        TVControl tvControl = device.getCapability(TVControl.class);
+        if (tvControl != null) {
+            tvControl.channelUp(new ResponseListener<Object>() {
+                @Override public void onSuccess(Object response) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Channel Up", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "TV control not supported", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void channelDown() {
+        if (!checkDevice()) return;
+        TVControl tvControl = device.getCapability(TVControl.class);
+        if (tvControl != null) {
+            tvControl.channelDown(new ResponseListener<Object>() {
+                @Override public void onSuccess(Object response) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Channel Down", Toast.LENGTH_SHORT).show()); }
+                @Override public void onError(ServiceCommandError error) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()); }
+            });
+        } else {
+            Toast.makeText(this, "TV control not supported", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void showNotReady(String command) {
